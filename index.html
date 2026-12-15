@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIJP 10周年 グランドフィナーレ BINGOルーレット</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@800;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="state-setup">
+  <!-- Background Ambience & Spotlight Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fullscreen Flash & Cut-In Overlays -->
+  <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+  <div id="cutin-overlay" class="cutin-overlay" aria-hidden="true">
+    <div class="cutin-lines"></div>
+    <div class="cutin-banner">
+      <span id="cutin-sub" class="cutin-sub">10TH ANNIVERSARY SPECIAL</span>
+      <span id="cutin-text" class="cutin-text">激アツ!!</span>
+    </div>
+  </div>
+
+  <!-- Main Stage Container -->
+  <div id="stage" class="stage">
+    <!-- Grand Title Header -->
+    <header class="event-header">
+      <h1 class="event-title">
+        <span class="title-line-1">AIJP 10周年</span>
+        <span class="title-line-2">グランドフィナーレ</span>
+      </h1>
+      <p class="event-subtitle">
+        <span class="sub-ornament"></span>
+        <span>～10年間の感謝を込めて～</span>
+        <span class="sub-ornament"></span>
+      </p>
+    </header>
+
+    <!-- Giant Roulette Centerpiece -->
+    <main class="roulette-stage">
+      <div id="roulette-machine" class="roulette-machine" aria-label="BINGOルーレット">
+        <!-- Expanding Energy Aura -->
+        <div class="aura-ring aura-1"></div>
+        <div class="aura-ring aura-2"></div>
+
+        <!-- Outer Vegas LED Bulb Ring -->
+        <div class="marquee-ring" id="marquee-ring"></div>
+
+        <!-- Rotating Roulette Wheel Canvas -->
+        <canvas id="wheel-canvas" class="wheel-canvas" width="700" height="700"></canvas>
+
+        <!-- Top Diamond Flapper Pointer -->
+        <div id="wheel-pointer" class="wheel-pointer" aria-hidden="true">
+          <div class="pointer-gem"></div>
+        </div>
+
+        <!-- Central Luminous Number Core -->
+        <div class="core-housing">
+          <div class="core-bezel"></div>
+          <div class="core-screen">
+            <div class="core-scanlines"></div>
+            <div id="bingo-letter" class="bingo-letter is-hidden" aria-hidden="true"></div>
+            <div id="number-viewport" class="number-viewport">
+              <div id="number-display" class="number-display is-ready">?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Minimal Small Drawn Numbers Strip (No side panels or buttons) -->
+    <footer class="history-strip" aria-label="出た目">
+      <div id="history-list" class="history-list"></div>
+    </footer>
+  </div>
+
+  <!-- Foreground Celebration Canvas (Fireworks, Confetti, Lightning) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Initial Setup / Settings Modal (Re-openable anytime with Esc key) -->
+  <div id="setup-modal" class="modal-backdrop is-open" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="modal-card setup-card">
+      <div class="modal-header">
+        <div class="modal-eyebrow">AIJP 10周年 グランドフィナーレ ～10年間の感謝を込めて～</div>
+        <h2 id="setup-modal-title" class="modal-title">BINGOルーレット設定</h2>
+      </div>
+
+      <!-- Resume Banner (shown only if an in-progress session exists) -->
+      <div id="resume-box" class="resume-box hidden">
+        <div class="resume-info">
+          <span class="resume-badge">前回の途中データあり</span>
+          <span id="resume-detail" class="resume-detail">範囲 1〜75（抽選済 0 / 75）</span>
+        </div>
+        <button id="btn-resume" class="btn-resume" type="button">前回の続きから再開</button>
+      </div>
+
+      <form id="setup-form" class="setup-form">
+        <div class="form-section">
+          <label class="section-label">抽選する数字の範囲</label>
+          <div class="preset-row">
+            <button type="button" class="preset-chip is-active" data-min="1" data-max="75">1 〜 75（標準BINGO）</button>
+            <button type="button" class="preset-chip" data-min="1" data-max="50">1 〜 50</button>
+            <button type="button" class="preset-chip" data-min="1" data-max="99">1 〜 99</button>
+            <button type="button" class="preset-chip" data-min="1" data-max="100">1 〜 100</button>
+          </div>
+          <div class="range-inputs">
+            <div class="input-group">
+              <label for="input-min">最小値</label>
+              <input id="input-min" type="number" min="0" max="998" value="1" required>
+            </div>
+            <span class="range-tilde">〜</span>
+            <div class="input-group">
+              <label for="input-max">最大値</label>
+              <input id="input-max" type="number" min="1" max="999" value="75" required>
+            </div>
+          </div>
+          <div id="range-summary" class="range-summary">全 <strong>75</strong> 個の数字で抽選します（同じ数字は出ません）</div>
+          <div id="range-error" class="range-error hidden"></div>
+        </div>
+
+        <div class="form-section options-grid">
+          <div class="option-block">
+            <label class="section-label" for="select-speed">演出のタメ（スピード）</label>
+            <select id="select-speed" class="styled-select">
+              <option value="fast">サクサク（約2.2秒）</option>
+              <option value="normal" selected>標準ド派手（約3.6秒）</option>
+              <option value="epic">超激アツロング（約5.0秒）</option>
+            </select>
+          </div>
+
+          <div class="option-block">
+            <label class="section-label">オプション</label>
+            <label class="toggle-row">
+              <input id="check-sound" type="checkbox" checked>
+              <span>効果音・ファンファーレ ON</span>
+            </label>
+            <label class="toggle-row">
+              <input id="check-bingo-letters" type="checkbox" checked>
+              <span>B-I-N-G-O 列表示（1〜75時）</span>
+            </label>
+          </div>
+        </div>
+
+        <p class="modal-hint">※ スタート後は <strong>Spaceキー</strong> で抽選、<strong>Escキー</strong> で設定画面を開けます</p>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-settings" type="button" class="btn-secondary hidden">ゲーム画面に戻る</button>
+          <button id="btn-start-game" type="submit" class="btn-gold-cta">
+            <span class="cta-shimmer"></span>
+            <span id="btn-start-label">この設定でスタート！</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts (classic scripts for seamless offline file:// support) -->
+  <script src="audio.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
